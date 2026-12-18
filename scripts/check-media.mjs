@@ -2,11 +2,15 @@ import { readdir, readFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { imageWorks, musicWorks, videoWorks } from '../src/works.js'
+import { filmFiles } from '../src/films.js'
 import { projectWorks } from '../src/projects.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const errors = []
 const publicPaths = new Set(['favicon.svg'])
+for (const name of Object.values(filmFiles)) {
+  for (const suffix of ['.webp', '-1080.mp4', '-540.mp4']) publicPaths.add('films/' + name + suffix)
+}
 for (const work of videoWorks) {
   for (const item of [...work.versions || [], ...work.attachments || []]) {
     if (item.src?.startsWith('/works/')) publicPaths.add(item.src.slice(1))
@@ -51,7 +55,7 @@ for (const path of publicPaths) {
 }
 
 function checkUrl(url, label) {
-  if (!url || url.startsWith('/works/')) return
+  if (!url || url.startsWith('/works/') || url.startsWith('/films/')) return
   try {
     if (new URL(url).protocol !== 'https:') throw new Error('Expected HTTPS')
   } catch { errors.push(`Invalid media URL in ${label}: ${url}`) }

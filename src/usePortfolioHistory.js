@@ -8,7 +8,7 @@ export function usePortfolioHistory(initial) {
   useEffect(() => {
     const base = { ...initial, archive: null, activeImage: null, activeVideo: null, activeProject: null }
     if (!history.state?.portfolio) {
-      history.replaceState({ portfolio: true, view: base, scroll: 0, depth: 0 }, '', location.pathname)
+      history.replaceState({ portfolio: true, view: base, scroll: 0, depth: 0 }, '', location.protocol === 'file:' ? location.href : location.pathname)
       if (initial.archive) history.pushState({ portfolio: true, view: { ...initial, activeVideo: null }, scroll: 0, depth: 1 }, '', `?archive=${initial.archive}`)
       if (initial.activeVideo) history.pushState({ portfolio: true, view: initial, scroll: 0, depth: 2 }, '', `?work=${initial.activeVideo.id}`)
     }
@@ -41,7 +41,7 @@ export function usePortfolioHistory(initial) {
     if (next.activeVideo) url.searchParams.set('work', next.activeVideo.id)
     if (next.activeImage) url.searchParams.set('image', next.activeImage.id)
     if (next.activeProject) url.searchParams.set('project', next.activeProject.id)
-    history.pushState({ portfolio: true, view: next, scroll: next.archive !== prev.archive ? 0 : window.scrollY, depth: (state.depth || 0) + 1 }, '', url)
+    history.pushState({ portfolio: true, view: next, scroll: next.archive !== prev.archive ? 0 : window.scrollY, depth: (state.depth || 0) + 1 }, '', location.protocol === 'file:' ? location.href : url)
     current.current = next
     if (next.archive !== prev.archive) pendingScroll.current = next.archive ? 0 : homeScroll.current
     setView(next)

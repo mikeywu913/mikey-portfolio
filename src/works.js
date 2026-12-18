@@ -55,7 +55,29 @@ const fire = {
   ],
   duration: "4:28", cover: "/works/images/the-fire-is-on-us.png", src: bili("BV1G82gBiEfw"),
 }
+const shortFilms = [
+  {
+    id: 'reel', title: '影像作品集 2026', titleEn: 'Show Reel 2026', duration: '1:04',
+    role: '作品混剪', roleEn: 'Showreel',
+    description: '从《佩妮寻声记》的室内特写到户外群像，一分钟回看剧情短片、纪录与音乐影像。',
+    descriptionEn: 'A minute of narrative, documentary and music work, from intimate interiors to outdoor ensemble scenes.',
+  },
+  {
+    id: 'loop', title: 'The Loop', titleEn: 'The Loop', duration: '1:00',
+    role: '剧情短片 · 电影画幅版', roleEn: 'Narrative short · Cinematic cut',
+    description: '卧室、林间小路和一场相遇。重复的动作与视线，让一分钟里的时间绕回原点。',
+    descriptionEn: 'A bedroom, a wooded path and an encounter. Repeated gestures and glances bring a minute of time full circle.',
+  },
+  {
+    id: 'deadlines', title: 'Drowning in Deadlines', titleEn: 'Drowning in Deadlines', duration: '1:01',
+    role: '校园微纪录片', roleEn: 'Campus documentary',
+    description: '在图书馆和教学楼之间，学生们讲述作业截止日期临近时的校园生活。',
+    descriptionEn: 'Between library desks and campus corridors, students describe the pressure of approaching deadlines.',
+  },
+].map(film => ({ ...film, src: '/films/' + film.id + '-1080.mp4', cover: '/films/' + film.id + '.webp' }))
+
 export const videoWorks = [
+  ...shortFilms,
 
   penny,
   {
@@ -64,7 +86,7 @@ export const videoWorks = [
     description: "一个饱受创伤的女人在狼藉的公寓中醒来，记忆一片空白，手机上响着闹铃，显示：在 23:17 前醒过来……",
     descriptionEn: "A traumatised woman wakes in a disordered apartment with no memory. An alarm rings on her phone, displaying a warning: wake up before 23:17…",
     credits: [{ role: "制片 / 摄影 / 剪辑", roleEn: "Production / Cinematography / Editing", name: "吴骉震 Wu Biaozhen", nameEn: "Wu Biaozhen" }],
-    duration: "6:35", cover: "https://i2.hdslb.com/bfs/archive/76051d3d3d34adb9273bb9b0cbce585955982f43.jpg", coverType: "clock", src: bili("BV1RHT16gEko"),
+    duration: "6:35", cover: "/films/wake.webp", coverType: "clock", src: bili("BV1RHT16gEko"),
   },
   fire,
 ]

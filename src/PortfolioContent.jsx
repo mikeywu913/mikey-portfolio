@@ -1,3 +1,4 @@
+import { filmFiles } from './films.js'
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { imageWorks, musicArtist, musicWorks, socialLinks, videoWorks } from "./works.js"
@@ -175,11 +176,49 @@ function videoSource(url) {
   return { kind: "link", src: url }
 }
 
+function FilmPlayer({ film, en }) {
+  const player = useRef(null)
+  const restore = useRef(null)
+  const [quality, setQuality] = useState(1080)
+  const [failed, setFailed] = useState(false)
+  function change(next) {
+    const el = player.current
+    if (!failed && !restore.current) {
+      restore.current = { time: el.currentTime, play: !el.paused, rate: el.playbackRate }
+    }
+    setFailed(false)
+    setQuality(next)
+  }
+  function ready({ currentTarget: el }) {
+    const state = restore.current
+    restore.current = null
+    if (state) {
+      el.currentTime = Math.min(state.time, el.duration)
+      el.playbackRate = state.rate
+    }
+    if (!state || state.play) el.play().catch(() => {})
+  }
+  return <>
+    <div className="quality"><span>{en ? 'Quality' : '清晰度'}</span>
+      {[1080, 540].map(q => <button key={q} aria-pressed={quality === q}
+        onClick={() => { if (quality !== q) change(q) }}>{q}p</button>)}
+    </div>
+    <div className="video-dialog local-video-dialog">
+      <video ref={player} controls playsInline preload="metadata"
+        src={assetUrl('/films/' + film + '-' + quality + '.mp4')}
+        poster={assetUrl('/films/' + film + '.webp')} onLoadedMetadata={ready}
+        onError={() => setFailed(true)} />
+    </div>
+    {failed && <p role="alert">{en ? 'Unable to play this file. Try the other quality.' : '当前文件无法播放，请尝试另一档清晰度。'}</p>}
+  </>
+}
+
 export function MediaModal({ type, item, onClose, language, images = [], onNavigate }) {
   const [versionIndex, setVersionIndex] = useState(0)
   const copy = language === "en"
   const title = copy ? item.titleEn || item.title : item.title
   const sourceUrl = assetUrl(item.versions?.[versionIndex]?.src || item.videoUrl || item.src)
+  const film = filmFiles[item.id]
   const video = type === "video" ? videoSource(sourceUrl) : null
   const viewerImages = item.slides ? item.slides.map((_, slideIndex) => ({ ...item, slideIndex })) : images
   const shown = item.slides?.[item.slideIndex || 0] || item
@@ -200,10 +239,10 @@ export function MediaModal({ type, item, onClose, language, images = [], onNavig
     {type === "image" ? <>{item.slides && <div className="carousel-strip" aria-label={tx(language, '轮播页码', 'Carousel pages')}>{item.slides.map((slide, index) => <button key={slide.id} aria-label={`${tx(language, '第', 'Page')} ${index + 1}`} aria-pressed={imageIndex === index} onClick={() => onNavigate({ ...item, slideIndex: index })}><img src={assetUrl(slide.thumbnail || slide.src)} alt="" /><span>{index + 1}</span></button>)}</div>}<figure><img src={assetUrl(shown.src)} alt={title} /><figcaption>{title}<span>{copy ? item.projectEn || item.project : item.project}{item.year ? ` · ${item.year}` : ""}</span></figcaption></figure><div className="photo-viewer-controls">{canNavigate && <><button onClick={() => onNavigate(viewerImages[(imageIndex - 1 + viewerImages.length) % viewerImages.length])} aria-label={tx(language, '上一张', 'Previous photograph')}>←</button><span aria-live="polite">{imageIndex + 1} / {viewerImages.length}</span><button onClick={() => onNavigate(viewerImages[(imageIndex + 1) % viewerImages.length])} aria-label={tx(language, '下一张', 'Next photograph')}>→</button></>}<a href={assetUrl(shown.src)} target="_blank" rel="noreferrer">{tx(language, '查看原图', 'Open original')} ↗</a>{item.attachment && <a href={assetUrl(item.attachment)} target="_blank" rel="noreferrer">{tx(language, '阅读 PDF', 'Read PDF')} ↗</a>}</div></> : <>
       <header className="detail-heading"><p className="eyebrow">{item.publishedAt ? `${tx(language, "发布于", "PUBLISHED")} ${item.publishedAt}` : item.year || tx(language, "短片作品", "SHORT FILM")}{item.videoDuration || typeof item.duration === 'string' && item.duration ? ` · ${item.videoDuration || item.duration}` : ''}</p><h2>{title}</h2><p className="detail-role">{copy ? item.roleEn : item.role}</p></header>
       {item.versions?.length > 1 && <div className="video-versions" aria-label={tx(language, '视频版本', 'Video versions')}>{item.versions.map((version, index) => <button key={version.src} aria-pressed={versionIndex === index} onClick={() => setVersionIndex(index)}>{copy ? version.labelEn : version.label}</button>)}</div>}
-      <div className={`video-dialog ${video?.kind === 'file' ? 'local-video-dialog' : ''}`}>
+      {film ? <FilmPlayer key={film} film={film} en={copy} /> : <div className={`video-dialog ${video?.kind === 'file' ? 'local-video-dialog' : ''}`}>
         {video?.kind === "embed" ? <iframe src={video.src} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /> : video?.kind === "file" ? <video key={video.src} src={video.src} poster={assetUrl(item.cover)} controls autoPlay playsInline preload="metadata" /> : <div className="unavailable-media"><p>{tx(language, "在原平台观看这部作品。", "Watch this work on its original platform.")}</p></div>}
-      </div>
-      {sourceUrl && <a className="platform-watch-link" href={sourceUrl} target="_blank" rel="noreferrer">{video?.kind === 'file' ? tx(language, '单独打开视频', 'Open video') : tx(language, "在视频平台打开", "Open on video platform")} ↗</a>}
+      </div>}
+      {sourceUrl && (!film || video?.kind === "embed") && <a className="platform-watch-link" href={sourceUrl} target="_blank" rel="noreferrer">{video?.kind === 'file' ? tx(language, '单独打开视频', 'Open video') : tx(language, "在视频平台打开", "Open on video platform")} ↗</a>}
       <WorkInformation item={item} language={language} />
       {item.attachments?.length > 0 && <section className="detail-body"><h3>{tx(language, '脚本与分镜', 'Scripts & storyboards')}</h3>{item.attachments.map(doc => <p key={doc.src}><a className="detail-link" href={assetUrl(doc.src)} target="_blank" rel="noreferrer">{copy ? doc.labelEn : doc.label} ↗</a></p>)}</section>}
     </>}
