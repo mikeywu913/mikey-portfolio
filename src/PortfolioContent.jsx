@@ -30,7 +30,10 @@ export function MoreWorks({ language }) {
 
 function WorkCover({ work }) {
   const [failed, setFailed] = useState(false)
-  if (work.cover && !failed) return <img src={assetUrl(work.cover)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+  if (work.cover && !failed) return <img src={assetUrl(work.cover)} style={{ objectPosition: work.coverPosition }} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+  if (work.coverText) return <div className="work-cover-art art-type" aria-hidden="true">
+    <span>{work.coverText[0]}</span><b>{work.coverText[1]}</b><i />
+  </div>
   return <div className={`work-cover-art art-${work.coverType || "type"}`} aria-hidden="true">
     <span>{work.coverType === "clock" ? "WAKE UP BEFORE" : work.coverType === "independent" ? "INDEPENDENT / 2023—2026" : "CULTURE / 2023"}</span>
     <b>{work.coverType === "clock" ? "23:17" : work.coverType === "independent" ? "FRAME / SOUND" : "NIGHT"}</b><i />
